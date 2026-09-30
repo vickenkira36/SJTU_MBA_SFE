@@ -21,4 +21,7 @@ pandoc docs/thesis.md -o docs/thesis.docx \
 echo "→ post_process: 封面/目录 + 表格 AutoFit + 边框 + 防跨页 + 取消首行缩进"
 python3 docs/post_process_docx.py docs/thesis.docx --cover
 
+echo "→ format-captions: 图表题注五号楷体/Times New Roman 居中 + Abstract 分页"
+python3 scripts/format-captions.py docs/thesis.docx
+
 echo "✓ docs/thesis.docx 已重新生成"

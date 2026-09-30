@@ -1,13 +1,13 @@
 {
   "_comment": "封面与页眉信息 —— 同学复用本模板时，只需修改本文件即可，无需改 Python 代码。",
   "school_line": "上海交通大学硕士学位论文",
-  "title": "运筹优化算法在药企 SFE 辖区分配中的应用研究",
+  "title": "运筹优化算法在 L 公司 SFE 辖区分配中的应用研究",
   "english_lines": [
     "A Dissertation Submitted to",
     "Shanghai Jiao Tong University",
     "for the Degree of Master of Business Administration"
   ],
-  "english_title": "APPLICATION OF OPERATIONS RESEARCH OPTIMIZATION\nIN PHARMACEUTICAL SFE TERRITORY ALIGNMENT",
+  "english_title": "APPLICATION OF OPERATIONS RESEARCH OPTIMIZATION\nIN SFE TERRITORY ALIGNMENT AT COMPANY L",
   "fields": [
     ["学　　校", "上海交通大学"],
     ["学　　院", "安泰经济与管理学院"],
@@ -20,7 +20,7 @@
   ],
   "date": "2026 年 12 月",
   "header_left": "上海交通大学MBA学位论文",
-  "header_title": "运筹优化算法在药企 SFE 辖区分配中的应用研究",
+  "header_title": "运筹优化算法在 L 公司 SFE 辖区分配中的应用研究",
   "frontmatter_header_right": "摘　要",
   "toc_header_right": "目　录"
 }
