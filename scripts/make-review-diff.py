@@ -415,6 +415,8 @@ def figure_images(doc):
         blips = p._element.findall('.//' + qn('a:blip'))
         if blips:
             rid = blips[0].get(qn('r:embed'))
+            if rid not in doc.part.related_parts:   # 从旧稿搬来的已删图片段，关系不在新稿里
+                continue
             run = next(r for r in p._element.iter(qn('w:r')) if r.find('.//' + qn('a:blip')) is not None)
             pending = (Run(run, p), doc.part.related_parts[rid].blob)
             continue
