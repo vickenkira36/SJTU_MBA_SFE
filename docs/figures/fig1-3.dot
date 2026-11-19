@@ -13,7 +13,7 @@ digraph G {
     ch1 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第一章    绪论</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 1 章    绪论</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -32,7 +32,7 @@ digraph G {
     ch2 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第二章    理论基础与文献综述</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 2 章    理论基础与文献综述</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -51,15 +51,15 @@ digraph G {
     ch3 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第三章    制药企业 SFE 辖区管理现状与痛点诊断</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 3 章    制药企业 SFE 辖区管理痛点的行业调研验证</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
                 <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="4" CELLPADDING="3">
                     <TR>
-                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">宏观政策环境分析</FONT></TD>
-                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">现行辖区管理模式</FONT></TD>
-                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">核心痛点与成因</FONT></TD>
+                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">政策环境与管理痛点</FONT></TD>
+                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">从业者访谈与问卷调研</FONT></TD>
+                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">调研结果分析</FONT></TD>
                     </TR>
                 </TABLE>
             </TD></TR>
@@ -70,7 +70,7 @@ digraph G {
     ch4 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第四章    基于综合价值指数的智能辖区分配模型构建</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 4 章    基于综合价值指数的智能辖区分配模型构建</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -90,7 +90,7 @@ digraph G {
     ch5 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第五章    实证分析与多场景模拟验证</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 5 章    实证分析与多地理形态验证</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -98,7 +98,7 @@ digraph G {
                     <TR>
                         <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">As-Is vs To-Be 对比</FONT></TD>
                         <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">三地理形态验证</FONT></TD>
-                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">敏感性分析</FONT></TD>
+                        <TD WIDTH="150" ALIGN="CENTER"><FONT POINT-SIZE="9">计算效率与响应能力</FONT></TD>
                     </TR>
                 </TABLE>
             </TD></TR>
@@ -109,7 +109,7 @@ digraph G {
     ch6 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第六章    企业内部管理配套及算法商业化前景评估</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 6 章    企业内部管理的配套及算法的商业化前景评估</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -128,7 +128,7 @@ digraph G {
     ch7 [label=<
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0">
             <TR><TD BORDER="1" BGCOLOR="black" CELLPADDING="5" WIDTH="480" ALIGN="CENTER">
-                <FONT COLOR="white" POINT-SIZE="11"><B>第七章    结论与展望</B></FONT>
+                <FONT COLOR="white" POINT-SIZE="11"><B>第 7 章    研究结论与展望</B></FONT>
             </TD></TR>
             <TR><TD CELLPADDING="2"></TD></TR>
             <TR><TD>
@@ -146,12 +146,4 @@ digraph G {
     // 章间顺序连接（细线箭头）
     ch1 -> ch2 -> ch3 -> ch4 -> ch5 -> ch6 -> ch7;
 
-    // 图注
-    caption [label=<
-        <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4">
-            <TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="11">图 1-3    论文结构图</FONT></B></TD></TR>
-            <TR><TD ALIGN="CENTER"><FONT POINT-SIZE="10">Figure 1-3  Structure of the Paper</FONT></TD></TR>
-        </TABLE>
-    >];
-    ch7 -> caption [style=invis];
 }

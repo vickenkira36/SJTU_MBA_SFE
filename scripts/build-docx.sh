@@ -24,4 +24,7 @@ python3 docs/post_process_docx.py docs/thesis.docx --cover
 echo "→ format-captions: 图表题注五号楷体/Times New Roman 居中 + Abstract 分页"
 python3 scripts/format-captions.py docs/thesis.docx
 
+echo "→ format-layout: 按《统一要求》排版摘要、目录、章节标题、公式、来源注、参考文献、附录（评阅稿格式）"
+python3 scripts/format-layout.py docs/thesis.docx
+
 echo "✓ docs/thesis.docx 已重新生成"

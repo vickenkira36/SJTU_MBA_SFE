@@ -12,11 +12,13 @@ digraph G {
     // 第一行：input → L1 → L2 → L3
     input [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">输入</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">N 家虚拟医院</FONT></TD></TR></TABLE>>, fillcolor="#d8d8d8", fontcolor=black];
 
+    pre [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">前置</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">一对一城市</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">独立成簇</FONT></TD></TR></TABLE>>, fillcolor="#bfbfbf", fontcolor=black];
+
     L1 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">Layer 1</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">大医院独占</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">+ 拆分分散</FONT></TD></TR></TABLE>>, fillcolor="#404040", fontcolor=white];
 
     L2 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">Layer 2</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">区县聚合</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">idx ≥ 0.8 idx*</FONT></TD></TR></TABLE>>, fillcolor="#606060", fontcolor=white];
 
-    L3 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">Layer 3</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">城市聚合</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">一对一优先占slot</FONT></TD></TR></TABLE>>, fillcolor="#808080", fontcolor=white];
+    L3 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">Layer 3</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">城市聚合</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">idx ≥ 0.8 idx*</FONT></TD></TR></TABLE>>, fillcolor="#808080", fontcolor=white];
 
     // 第二行：L4 → L5 → L6 → output（反向布局，但箭头视觉为正向）
     L4 [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">Layer 4</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">剩余城市收集</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">构建城市组</FONT></TD></TR></TABLE>>, fillcolor="#a0a0a0", fontcolor=white];
@@ -28,11 +30,12 @@ digraph G {
     output [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="10">输出</FONT></B></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">K 个初始簇</FONT></TD></TR><TR><TD ALIGN="CENTER"><FONT POINT-SIZE="9">→ SA 阶段</FONT></TD></TR></TABLE>>, fillcolor="#404040", fontcolor=white];
 
     // 强制两行：第一行 input/L1/L2/L3；第二行 output/L6/L5/L4（反向布局以实现 Z 字流向）
-    { rank=same; input; L1; L2; L3; }
+    { rank=same; input; pre; L1; L2; L3; }
     { rank=same; output; L6; L5; L4; }
 
     // 第一行流向（视觉左→右）
-    input -> L1 [weight=100];
+    input -> pre [weight=100];
+    pre -> L1 [weight=100];
     L1 -> L2 [weight=100];
     L2 -> L3 [weight=100];
 
@@ -44,13 +47,4 @@ digraph G {
     L6 -> L5 [dir=back, weight=100];
     L5 -> L4 [dir=back, weight=100];
 
-    // 图注
-    caption [label=<
-        <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2" CELLPADDING="4">
-            <TR><TD ALIGN="CENTER"><B><FONT POINT-SIZE="11">图 4-2    六层地理聚类示意图</FONT></B></TD></TR>
-            <TR><TD ALIGN="CENTER"><FONT POINT-SIZE="10">Figure 4-2  Six-Layer Geographic Clustering</FONT></TD></TR>
-        </TABLE>
-    >, shape=plaintext, style="", fillcolor=""];
-    { rank=sink; caption; }
-    L5 -> caption [style=invis];
 }

@@ -73,7 +73,7 @@ def fig_34():
 def fig_35():
     dims = ['销量', '潜力', 'HCP\n数量', '医院\n市场份额', '其他']
     sel_rate = [92, 83, 58, 50, 8]                    # B1 入选率（%）
-    weight_avg = [52, 32, 10, 5, 1]                    # B2 被勾选条件下平均权重（%）
+    weight_avg = [52, 32, 10, 5, 1]                    # B2 全体受访者平均权重（%，未勾选按 0 计）
 
     x = np.arange(len(dims))
     width = 0.38
@@ -83,7 +83,7 @@ def fig_35():
     bars1 = ax.bar(x - width/2, sel_rate, width, color=EMPHASIS,
                    label='B1 维度入选率（%）', edgecolor='white', linewidth=0.6)
     bars2 = ax.bar(x + width/2, weight_avg, width, color=LIGHT,
-                   label='B2 被勾选条件下平均权重（%）',
+                   label='B2 平均权重（%，未勾选按 0 计）',
                    edgecolor='white', linewidth=0.6)
 
     # 数值标注
@@ -106,9 +106,7 @@ def fig_35():
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
 
-    fig.text(0.5, 0.01, '图 3-5    Index 构成维度入选率与赋权均值',
-             ha='center', fontsize=10.5, fontfamily='Kaiti SC')
-    plt.tight_layout(rect=[0, 0.05, 1, 1])
+    plt.tight_layout()
     plt.savefig(f'{OUT}/fig3-5.png', bbox_inches='tight',
                 facecolor='white')
     plt.close()

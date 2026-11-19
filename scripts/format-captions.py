@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """评阅稿题注格式化 + Abstract 分页（在 post_process_docx.py 之后运行）。
 
-依据《上海交通大学 MBA 学位论文格式》样本：
-  图题 / 表题：五号楷体，居中（表题在表上方，图题在图下方）
-  英文题注：  五号 Times New Roman，居中
+依据《上海交通大学 MBA 学位论文格式的统一要求》：
+  图题 / 表题：五号楷体，居中（表题在表上方，图题在图下方），编号全文连续（图 1、表 1）
+  英文题注：  五号 Times New Roman，居中（Fig.1 / Table 1，按评阅稿要求第 5 条示例）
 依据《论文评阅稿的要求》第 4 条：中英文摘要各另起一页。
 
 之所以独立成脚本而不改 post_process_docx.py —— AGENTS.md 将后者列为
@@ -28,8 +28,8 @@ SIZE = Pt(10.5)              # 五号
 FONT_CN = '楷体'
 FONT_EN = 'Times New Roman'
 
-CN_CAP = re.compile(r'^(图|表)\s?\d+-\d+\s')
-EN_CAP = re.compile(r'^(Figure|Table)\s\d+-\d+\s')
+CN_CAP = re.compile(r'^(图|表)\s?\d+\s')
+EN_CAP = re.compile(r'^(Fig\.|Table\s)\d+\s')
 
 # rPr 中排在 szCs 之后的元素（OOXML 规定子元素顺序，插错位置 Word 可能报文件损坏）
 _AFTER_SZCS = ('w:highlight', 'w:u', 'w:effect', 'w:bdr', 'w:shd', 'w:fitText',

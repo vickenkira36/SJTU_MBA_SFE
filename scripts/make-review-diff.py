@@ -43,9 +43,75 @@ BAKED = {'1-1': '中+英', '1-2': '中+英', '1-3': '中+英', '3-1': '中+英',
          '3-3': '中+英', '4-2': '中+英', '4-3': '中+英'}
 BAKED_NOTE = {'3-3': '原图内题注写的是「A 公司」，与正文「L 公司」冲突。'}
 
+# 本批重画的图：图号 → (改动编号, 说明)
+REDRAWN = {
+    '3-5': (29, '只改图例：「B2 被勾选条件下平均权重」改为「B2 平均权重（%，未勾选按 0 计）」，数字不变；图内题注去掉'),
+    '1-3': (18, '第三、五、六、七章标题对齐正文；第三章小框改为 3.1–3.3 的实际内容（含访谈与问卷调研），'
+                '第五章「敏感性分析」改为 5.4「计算效率与响应能力」；图内题注去掉'),
+    '4-2': (19, '新增「前置：一对一城市独立成簇」，与正文和图 4-1 一致；Layer 3 第二行由「一对一优先占 slot」'
+                '改为与代码一致的入簇门槛「idx ≥ 0.8 idx*」；图内题注去掉'),
+}
+
 # 文字改动归类：(正则, 编号, 批注说明)，对改前、改后文字按顺序匹配，先中先得。
 # 说明为空时用逐词比对结果作说明。
 RULES = [
+    # 生成 PDF 时发现并修正（改动 30、31）
+    (r'前六章围绕', 30, '第七章导语：漏改的旧题目「药企」改为「L 公司」（9 月 30 日改题目时遗漏，导出 PDF 时发现）'),
+    (r'^运筹优化算法在 L 公司 SFE|^辖区分配中的应用研究$|^APPLICATION OF OPERATIONS RESEARCH|^OPTIMIZATION IN SFE|^IN SFE TERRITORY|^ALIGNMENT AT COMPANY L', 31,
+     '封面：中英文题目只调整断行位置，文字不变——原来中文题目在「应用」中间断行，英文「OPTIMIZATION」单独占一行'),
+    # 今日汇总专用：同一段今天改过不止一次、或属于撤回的，合并说明
+    (r'这正是本研究的出发点', 6, '撤回改动 6：删去 1.1.2 末尾「不过，本研究并不试图给出行业层面的通解……」一句（你认为太刻意）'),
+    (r'第二阶段：业务侧解读与微调', 16,
+     '6.1.1 第二阶段，今天改了两处：①锁定按代码实际能力描述（锁到指定地区经理名下的辖区范围），注明强制拆分、区域排他尚待产品化实现'
+     '（拍板第 2 条）；②「大区与地区经理施加约束」改为「大区经理结合地区经理的反馈施加约束」，与 6.1.2 节「地区经理只读」一致（中优先级第 16 条）'),
+    # 中优先级第 17 条：B2 平均权重的口径标注（改动 29）
+    (r'B1 多选题给出四个候选维度', 29, '3.3.1：「图 3-5 上层」改为「深色柱」——图 3-5 是左右并排的柱子，没有上下层'),
+    (r'B2 固定和权重题', 29,
+     '3.3.1：「在被勾选条件下」改为「按全体受访者平均（未勾选的维度按 0 计）」，与五个数字合计正好 100% 一致；'
+     '「图 3-5 下层」改为「浅色柱」'),
+    # 中优先级第 9–16 条（改动 22–28）
+    (r'医院集合，N 为医院总数', 22, '表 4-2：N 加注「虚拟拆分后指分配单元数，见 4.4.4 节」，与 4.4.4 节、表 5-1 口径一致（中优先级第 9 条）'),
+    (r'可从三个维度归纳现有研究的局限性', 23, '2.3：删去「辖区数量固定」——本文模型同样以辖区数 K 为给定输入（第 10 条）'),
+    (r'^创新点二', 24,
+     '7.2 创新点二：国内运筹研究改为「多集中在物流、排班、生产调度等通用场景，鲜有涉及医药 SFE 辖区分配」，'
+     '与 2.2.2 节的综述一致；徐蓉、陈兆兆改称「医药企业管理研究」（第 11 条）'),
+    (r'第二类是业务数据', 25, '4.3.1：「作者所在企业」改为「L 公司」（第 12 条）'),
+    (r'第五章的实证已经回答了', 26, '第六章导语：两处「值多少（钱）」改为「价值在哪」，与 6.2 节不做金额测算一致（第 13 条）'),
+    (r'^结论四', 27, '7.1 结论四：删去三个括号里的企业画像，以表 6-3 为准；「职能完全替代」改为「职能替代」（第 14、15 条）'),
+    (r'SFE 自建悖论', 27, '6.2.1：「头部本土药企」改为「这类本土创新药企」，与表 6-3 的客户画像一致（第 14 条）'),
+    (r'^替代——', 27,
+     '表 6-3：「直接承接企业 SFE 中央职能」改为「承接 SFE 中可标准化的模块（表 6-2 前四项）」，'
+     '与 6.2.1 节「两类模块仍需留在企业内部」一致（第 15 条）'),
+    (r'职能模块委托', 27, '6.2.2：「把整个职能模块委托」改为「把可标准化的职能模块委托」——同第 15 条，是同一矛盾的第三处'),
+    (r'大区经理结合地区经理的反馈', 28,
+     '6.1.1 第二阶段：「大区与地区经理施加约束」改为「大区经理结合地区经理的反馈施加约束」，与 6.1.2 节「地区经理只读」一致；图 6-1 不动（第 16 条）'),
+    # 高优先级第 4 条：访谈 I5 被引错（改动 17）；第 7 条：试点形态（改动 20）；第 8 条：五大实证支柱（改动 21）
+    (r'D4 城市数上限 \+ (访谈 I5|作者业务经验)', 17, '表 4-1：区县一行的依据删去「访谈 I5（区县是一线代表的实际走访单元）」——I5 问的是大医院共管的绩效分摊，与区县无关'),
+    (r'鼓励同区县医院聚集', 17, '表 4-4：区县集中度的设计依据删去「访谈 I5」'),
+    (r'区县集中度的触发点取 1 个区县', 17, '4.4.3：句末删去「（访谈 I5）」'),
+    (r'每位受访者在完成问卷后', 17, '附录 A.3：访谈引用的指向改正——I5 实际被引用在 3.3.3、4.3.3 节，I2、I4、I7 在表 4-1（原写「4.4.1 节」）'),
+    (r'^不足四', 20, '7.3 不足四：POC 试点形态由「SaaS 订阅」改为「垂类 Agent 外包」，与表 6-3 对本土创新药企的对应一致'),
+    (r'本研究的核心结论可归纳为四点', 21, '7.1 开头：「回顾全篇五大实证支柱与一项管理论证」改为「回顾第三至六章的分析」——全文没有定义过五大实证支柱'),
+    # 拍板第 1 条：Index 权重按实证数据改为 50:50（改动 15）
+    (r'属于业务策略型参数', 15,
+     '4.3.2：「第五章实证统一采用 0.6/0.4」改为实际口径——Index 由企业业务系统按等权（0.5/0.5）预先计算后输入；'
+     '删去「与 B2 调研销量权重高于潜力一致」的论证，改为部署时可据 B2 调高销量权重'),
+    (r'以一个具体的例子来说明', 15, '4.3.2 算例：「采用默认权重」改为「取」，算例本身是演示公式，数字不变'),
+    (r'Index 构成：', 15, '5.1.2 参数披露：销量 60%、潜力 40% 改为等权各 50%，并注明由企业业务系统预先计算'),
+    # 拍板第 2 条：第六章把未实现的功能写成现有产出（改动 16）
+    (r'第一阶段：算法生成基线方案', 16,
+     '6.1.1 第一阶段：默认参数里的销量潜力权重改为 50:50（同改动 15）；「因子归因」由「还包括」改为「还应包括」，'
+     '示例里的「历史保留贡献」改为「Index 均衡贡献」（第一阶段不含历史项），并如实说明原型系统现有的是保留、调入、调出明细'),
+    (r'第二阶段：业务侧解读与微调', 16,
+     '6.1.1 第二阶段：锁定改为按代码实际能力描述（锁到指定地区经理名下的辖区范围）；注明强制拆分、区域排他尚待产品化实现'),
+    (r'可解释性在三个阶段中贯穿始终', 16, '6.1.1：句首加「按这一设计，」，与上文因子归因尚待补齐的说法衔接'),
+    # 逻辑审查第 1 条：一对一城市只是六层聚类里的成簇规则（改动 13）
+    (r'力度更强', 13, '3.3.2：「硬性锁定」前加「由业务侧指定的」，与一对一城市的成簇规则区分开'),
+    (r'在六层聚合正式开始之前', 13,
+     '4.5.2.1：删去「同时被锁定在原辖区」和「以避免跨周期调整破坏已经稳定的客户关系」，只保留成簇规则本身'),
+    (r'借助“亲和图”', 13, '亲和图：删去「或地理临近性」，代码只依据历史共属辖区'),
+    # 逻辑审查第 2 条：保留率口径（改动 14）
+    (r'保留医院的 Index 总和占全部医院|原代表仍参与覆盖即计为保留', 14, '表 5-2：写明 Index 加权保留率的口径，与脚本算法一致'),
     # 4.4 节去冗余：改动 11 = 公式与符号，改动 12 = 文字重复
     (r'线性惩罚项则(是|对应着)指数为 1 的特例|\(4-9\)|各辖区在各目标上的惩罚加总|公式 4-9 中不含任何与历史分配相关', 11,
      '公式 4-9 原为 C(π) = Σₖ Σⱼ penalty（与 4.4.4 节公式 4-10 的 Z(x) 是同一个目标函数），'
@@ -431,7 +497,8 @@ def main():
             continue
         if kind == 'pair':
             p = a_paras[j]
-            pieces = word_diff(p._element, b_txt[i], a_txt[j])
+            # 用未去空格的原文比对：段首若是公式，紧随的文字常带前导空格，去掉会让偏移整体错位
+            pieces = word_diff(p._element, ptext(b_paras[i]._element), ptext(p._element))
             if pieces is None:            # 结构复杂，退回整段替换
                 d = copy.deepcopy(b_paras[i]._element)
                 mark_para(d, 'del')
@@ -484,30 +551,72 @@ def main():
             if num == 99:
                 unexpected.append('删除整段：' + short(b_txt[i], 60))
 
-    # ── 2b. 表格单元格（doc.paragraphs 不含表格，单独逐格比对）─────────────
+    # ── 2b. 表格（doc.paragraphs 不含表格）：先按行对齐，增删整行标为修订，其余逐格比对 ──
     idx_of = {p._element: j for j, p in enumerate(a_paras)}
+
+    def row_text(tr):
+        return '｜'.join(ptext(tc).strip() for tc in tr.iter(qn('w:tc')))
+
+    def mark_row(tr, kind):
+        for para_el in tr.iter(qn('w:p')):
+            mark_para(para_el, kind)
+        trpr = tr.find(qn('w:trPr'))
+        if trpr is None:
+            trpr = OxmlElement('w:trPr')
+            tr.insert(0, trpr)
+        trpr.append(rev('w:' + kind))
+
+    def cell_diff(eb, ea, j):
+        ob, oa = ptext(eb).strip(), ptext(ea).strip()
+        if ob == oa:
+            return
+        para = Paragraph(ea, after._body)
+        pieces = word_diff(ea, ptext(eb), ptext(ea)) or []
+        num, note = classify(ob, oa)
+        diff = '；'.join(f'删「{short(o)}」→ 增「{short(n)}」' if o and n else
+                        (f'删「{short(o)}」' if o else f'增「{short(n)}」') for o, n in pieces)
+        records.append(dict(num=num, detail=True, anchor=anchor_run(para),
+                            desc=note or diff or '表格内文字有改动', pieces=pieces, j=j))
+        if num == 99:
+            unexpected.append('表格改动：' + (diff or short(oa, 60)))
+
     for tb, ta in zip(before.tables, after.tables):
-        pb, pa = list(tb._tbl.iter(qn('w:p'))), list(ta._tbl.iter(qn('w:p')))
-        if len(pb) != len(pa):
-            unexpected.append('表格结构有变化，未逐格比对：' + short(ptext(pa[0]), 20))
-            continue
         prev = ta._tbl.getprevious()
         while prev is not None and prev not in idx_of:
             prev = prev.getprevious()
         j = idx_of.get(prev, 0) + 0.5              # 排在表格前一段之后
-        for eb, ea in zip(pb, pa):
-            ob, oa = ptext(eb).strip(), ptext(ea).strip()
-            if ob == oa:
+        rb, ra = tb._tbl.findall(qn('w:tr')), ta._tbl.findall(qn('w:tr'))
+        tb_txt, ta_txt = [row_text(r) for r in rb], [row_text(r) for r in ra]
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+                None, tb_txt, ta_txt, autojunk=False).get_opcodes():
+            if tag == 'equal':
                 continue
-            para = Paragraph(ea, after._body)
-            pieces = word_diff(ea, ob, oa) or []
-            num, note = classify(ob, oa)
-            diff = '；'.join(f'删「{short(o)}」→ 增「{short(n)}」' if o and n else
-                            (f'删「{short(o)}」' if o else f'增「{short(n)}」') for o, n in pieces)
-            records.append(dict(num=num, detail=True, anchor=anchor_run(para),
-                                desc=note or diff or '表格内文字有改动', pieces=pieces, j=j))
-            if num == 99:
-                unexpected.append('表格改动：' + (diff or short(oa, 60)))
+            if tag == 'replace' and i2 - i1 == j2 - j1:
+                for b_tr, a_tr in zip(rb[i1:i2], ra[j1:j2]):
+                    pb, pa = list(b_tr.iter(qn('w:p'))), list(a_tr.iter(qn('w:p')))
+                    if len(pb) != len(pa):
+                        unexpected.append('表格行结构有变化，未逐格比对：' + short(row_text(a_tr), 20))
+                        continue
+                    for eb, ea in zip(pb, pa):
+                        cell_diff(eb, ea, j)
+                continue
+            for b_tr in rb[i1:i2]:                 # 删除的行：复制到新表对应位置
+                d = copy.deepcopy(b_tr)
+                mark_row(d, 'del')
+                (ra[j1].addprevious(d) if j1 < len(ra) else ra[-1].addnext(d))
+                num, note = classify(row_text(b_tr), '')
+                records.append(dict(num=num, detail=True, anchor=None,
+                                    desc=note or f'表格删除一行：{short(row_text(b_tr))}', pieces=[], j=j))
+                if num == 99:
+                    unexpected.append('表格删行：' + short(row_text(b_tr), 60))
+            for a_tr in ra[j1:j2]:                 # 新增的行
+                mark_row(a_tr, 'ins')
+                first = next(a_tr.iter(qn('w:p')))
+                num, note = classify('', row_text(a_tr))
+                records.append(dict(num=num, detail=True, anchor=anchor_run(Paragraph(first, after._body)),
+                                    desc=note or f'表格新增一行：{short(row_text(a_tr))}', pieces=[], j=j))
+                if num == 99:
+                    unexpected.append('表格增行：' + short(row_text(a_tr), 60))
 
     def nearest_anchor(j):
         """公式段落没有文字 run，批注改挂在前面最近的正文段上。"""
@@ -592,6 +701,10 @@ def main():
     b_imgs, a_imgs = figure_images(before), figure_images(after)
     changed = sorted((k for k in a_imgs if k in b_imgs and a_imgs[k][1] != b_imgs[k][1]),
                      key=lambda k: tuple(int(x) for x in k.split('-')))
+    for k in [k for k in changed if k in REDRAWN]:      # 重画的图：逐张说明
+        num, note = REDRAWN[k]
+        comments.append((a_imgs[k][0], f'【改动 {num}｜细看】图 {k} 重画：{note}（图片改动无法显示为修订，请直接看图）'))
+    changed = [k for k in changed if k not in REDRAWN]
     if changed:
         both = [k for k in changed if BAKED.get(k) == '中+英']
         notes = ''.join(f'图 {k}：{BAKED_NOTE[k]}' for k in changed if k in BAKED_NOTE)
