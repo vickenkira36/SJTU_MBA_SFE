@@ -1,8 +1,9 @@
 """
 第五章图表生成脚本（图 5-1 至 图 5-5）
-数据来源（均为 5.1.2 节所述"每省 10 次独立重复、按代价函数取优"的主运行）：
-  - 图 5-1/5-2/5-3: data/case/output/replicates/main/湖南-r2/{result, as-is, metrics}.json
-  - 图 5-4:        data/case/output/replicates/main/{上海-r2,湖南-r2,新疆-r10}/result.json
+数据来源（均为 5.1.2 节所述"每省固定种子 1–10 各运行一次、按代价函数取优"的主运行，
+由 scripts/exp/run-one.sh 以最优种子单独重跑得到，结果与实验批次逐项一致）：
+  - 图 5-1/5-2/5-3: data/case/output/exp/main-rerun/湖南-s3/{result, as-is, metrics}.json
+  - 图 5-4:        data/case/output/exp/main-rerun/{上海-s5,湖南-s3,新疆-s4}/result.json
   - 图 5-5:        data/case/output/replicates/sweep/*/metrics.json（每档 10 次，报均值±标准差）
 所有图统一字体 Noto Sans CJK SC + 物理宽度约 15 cm + DPI 自适应。
 """
@@ -23,11 +24,11 @@ apply_style()
 OUT = 'docs/figures'
 DATA = 'data/case/output'
 
-# 第五章主结果所用的运行：每省 10 次独立重复中按代价函数取优的那一次（见 5.1.2 节）
+# 第五章主结果所用的运行：每省固定种子 1–10 中按代价函数取优的那一次（见 5.1.2 节）
 MAIN_RUN = {
-    '上海': 'replicates/main/上海-r2',
-    '湖南': 'replicates/main/湖南-r2',
-    '新疆': 'replicates/main/新疆-r10',
+    '上海': 'exp/main-rerun/上海-s5',
+    '湖南': 'exp/main-rerun/湖南-s3',
+    '新疆': 'exp/main-rerun/新疆-s4',
 }
 
 # 配色（对齐统一调色板）
@@ -194,8 +195,9 @@ def fig_5_2():
     ax.legend(loc='upper left', frameon=False, fontsize=9.5)
 
     # 标注均值
-    mean_a = sum(asis_vals) / len(asis_vals)
-    mean_b = sum(tobe_vals) / len(tobe_vals)
+    # 均值取 metrics.json（与正文、表 5-3 同一口径，按一位小数计算改善幅度）
+    mean_a = metrics['geographic_compactness']['as_is']['avg_max_radius_km']
+    mean_b = metrics['geographic_compactness']['to_be']['avg_max_radius_km']
     ax.annotate(f'均值\nAs-Is: {mean_a:.1f} km\nTo-Be: {mean_b:.1f} km\n改善: {(mean_a-mean_b)/mean_a*100:.1f}%',
                 xy=(max_r*0.6, max_r*0.05), fontsize=9.5,
                 bbox=dict(boxstyle='round,pad=0.4', facecolor=GRAY_BG, edgecolor='gray', linewidth=0.5))

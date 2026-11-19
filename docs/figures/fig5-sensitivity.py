@@ -1,5 +1,5 @@
 """第五章 5.5.3 节：参数敏感性——Index 阈值与跨度系数对均衡度、紧凑性的边际影响。
-数据：data/case/output/exp/summary.json（10 个固定种子取中位数）。保留率随参数变化很小，只在表中报告。
+数据：data/case/output/exp/summary.json（10 个固定种子中按代价函数取最优的一次）。保留率随参数变化很小，只在表中报告。
 配色取 dataviz 默认分类色前三位（已用 validate_palette.js 校验），另用不同标记形状，黑白打印也能区分。
 用法（仓库根目录）：python3 docs/figures/fig5-sensitivity.py
 """
@@ -19,7 +19,7 @@ PARAMS = [
     (r'Index 阈值 $\theta_I$', [('E/theta100', 100), ('E/theta150', 150), ('base/default', 200), ('E/theta250', 250), ('E/theta300', 300)], 200),
     ('跨度系数', [('E/dist1', 1), ('base/default', 3), ('E/dist5', 5), ('E/dist10', 10)], 3),
 ]
-METRICS = [('cv_med', 'Index 变异系数 CV（%）'), ('radius_med', '平均最大半径（km）')]
+METRICS = [('cv', 'Index 变异系数 CV（%）'), ('radius', '平均最大半径（km）')]
 
 fig, axes = plt.subplots(2, 2, figsize=(9, 6.6))
 for r, (pname, items, orig) in enumerate(PARAMS):
@@ -27,7 +27,7 @@ for r, (pname, items, orig) in enumerate(PARAMS):
     for c, (key, ylabel) in enumerate(METRICS):
         ax = axes[r][c]
         for prov, color, marker in PROVS:
-            ys = [S[cfg][prov][key] for cfg, _ in items]
+            ys = [S[cfg][prov]['best'][key] for cfg, _ in items]
             ax.plot(xs, ys, color=color, linewidth=2, marker=marker, markersize=6,
                     markeredgecolor='white', markeredgewidth=1, label=prov, zorder=3)
             ax.annotate(prov, (xs[-1], ys[-1]), textcoords='offset points', xytext=(6, -3),

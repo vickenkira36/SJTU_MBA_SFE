@@ -1,4 +1,5 @@
 """由 data/case/output/exp/summary.json 生成第五章 5.5 节表格（markdown），避免手工抄数出错。
+每格取 10 次运行中按代价函数最优的一次，与第五章主结果的取法一致。
 用法：python3 scripts/exp/aggregate.py && python3 scripts/exp/make-tables.py"""
 import json
 
@@ -20,7 +21,7 @@ def table_a():
         cells = []
         for p in PROVS:
             s = S[cfg][p]
-            cells += [f(s['cv_med']), f(s['ret_idx_med'])]
+            cells += [f(s['best']['cv']), f(s['best']['ret_idx'])]
         out.append(f'| {label} | ' + ' | '.join(cells) + ' |')
     return '\n'.join(out)
 
@@ -39,7 +40,7 @@ def table_bc():
         cells = []
         for p in PROVS:
             s = S[cfg][p]
-            cells += [f(s['cv_med']), f(s['radius_med'])]
+            cells += [f(s['best']['cv']), f(s['best']['radius'])]
         out.append(f'| {label} | ' + ' | '.join(cells) + ' |')
     return '\n'.join(out)
 
@@ -56,7 +57,7 @@ def table_e():
     out = ['| 参数 | 取值 | 上海 CV（%） | 上海半径（km） | 湖南 CV（%） | 湖南半径（km） | 新疆 CV（%） | 新疆半径（km） |',
            '|---|---|---|---|---|---|---|---|']
     def cells(cfg):
-        return ' | '.join(f(S[cfg][p][k]) for p in PROVS for k in ('cv_med', 'radius_med'))
+        return ' | '.join(f(S[cfg][p]['best'][k]) for p in PROVS for k in ('cv', 'radius'))
     out.append('| 原参数 | — | ' + cells('base/default') + ' |')
     for gname, items in groups:
         for i, (cfg, label) in enumerate(items):
