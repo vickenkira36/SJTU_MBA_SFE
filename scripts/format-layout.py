@@ -354,7 +354,7 @@ def source_notes(doc):
         ind.set(qn('w:firstLine'), '0')
         ind.set(qn('w:firstLineChars'), '0')
         prev = el.getprevious()
-        if prev is not None and prev.tag == qn('w:p') and re.match(r'^Fig\.\d+\s', ptext(prev)):
+        if prev is not None and prev.tag == qn('w:p') and re.match(r'^Fig\.\d+(?:-\d+)?\s', ptext(prev)):
             cap = Paragraph(prev, None).paragraph_format
             cap.keep_with_next = True
             cap.space_after = Pt(0)                       # 题注段后 6 磅挪到来源注之后

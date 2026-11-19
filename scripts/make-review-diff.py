@@ -20,6 +20,7 @@
 
 import copy
 import difflib
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -305,10 +306,11 @@ def word_diff(p_el, old, new):
                 if anchor.getparent().tag == qn('w:ins'):
                     anchor = anchor.getparent()
                 anchor.addprevious(del_run(at[0], old[a1:a2]))
-            else:                          # 删在段末
+            elif runs:                     # 删在段末
                 last = runs[-1][0]
                 anchor = last.getparent() if last.getparent().tag == qn('w:ins') else last
                 anchor.addnext(del_run(last, old[a1:a2]))
+            # 段内只剩公式等非文字内容时无处挂删除线，改动仍记入批注
         pieces.append((old[a1:a2], new[b1:b2]))
     return list(reversed(pieces))
 
@@ -403,7 +405,7 @@ def anchor_run(p):
             parent = r.getparent().tag
             if (want and parent == want) or (not want and parent not in (qn('w:ins'), qn('w:del'))):
                 return Run(r, p)
-    return Run(runs[0], p)
+    return Run(runs[0], p) if runs else None   # 只有公式、没有文字 run 时由调用方另找锚点
 
 
 def figure_images(doc):
@@ -431,7 +433,20 @@ def header_texts(doc):
     return out
 
 
+# 评阅意见修改轮（REVIEW_ROUND=2）：旧规则是前几轮的专用说明，不再套用
+ROUND2 = os.environ.get('REVIEW_ROUND') == '2'
+NUM_LABEL = re.compile(r'^\s*\d+(?:-\d+)?\s*$')
+
+
+def is_renumber(pieces):
+    """段内改动只有图表编号（或编号旁的空格）时，归为机械改动。"""
+    return bool(pieces) and all((not o.strip() or NUM_LABEL.match(o)) and (not n.strip() or NUM_LABEL.match(n))
+                                and (o.strip() or n.strip()) for o, n in pieces)
+
+
 def classify(old, new):
+    if ROUND2:
+        return 99, ''
     for pat, num, note in RULES:
         if re.search(pat, old) or re.search(pat, new):
             return num, note
@@ -462,7 +477,7 @@ def main():
     a_txt = [ptext(p._element).strip() for p in a_paras]
     loc = section_labels(a_paras)
     body_start = next(j for j, p in enumerate(a_paras) if p.style.name.startswith('Heading')
-                      and p.text.strip().startswith('第一章'))
+                      and p.text.strip().startswith(('第一章', '第 1 章')))
 
     # ── 1. 段落对齐 ────────────────────────────────────────────────────
     events = []
@@ -510,6 +525,8 @@ def main():
             num, note = classify(b_txt[i], a_txt[j])
             detail = num != 1 or j < body_start or '以下简称' in a_txt[j] \
                 or bool(CN_CAP.match(a_txt[j]))
+            if ROUND2 and is_renumber(pieces):
+                num, note, detail = 1, '图表编号改为按章编号（图 4-1、表 5-2），正文引用与英文题注同步', False
             records.append(dict(num=num, detail=detail, anchor=anchor_run(p),
                                 desc=note or diff, pieces=pieces, j=j))
             if num == 99:
@@ -580,7 +597,27 @@ def main():
         if num == 99:
             unexpected.append('表格改动：' + (diff or short(oa, 60)))
 
-    for tb, ta in zip(before.tables, after.tables):
+    # 按表头配对新旧表格：中间插入或删除整张表时，不会把后面的表错位比对
+    def head(t):
+        rows = t._tbl.findall(qn('w:tr'))
+        return row_text(rows[0]) if rows else ''
+    pairs = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+            None, [head(t) for t in before.tables], [head(t) for t in after.tables],
+            autojunk=False).get_opcodes():
+        if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1):
+            pairs += list(zip(before.tables[i1:i2], after.tables[j1:j2]))
+            continue
+        for ta in after.tables[j1:j2]:             # 整张新增的表：所有行标为插入
+            for a_tr in ta._tbl.findall(qn('w:tr')):
+                mark_row(a_tr, 'ins')
+            first = next(ta._tbl.iter(qn('w:p')))
+            records.append(dict(num=99, detail=True, anchor=anchor_run(Paragraph(first, after._body)),
+                                desc=f'新增表格：{short(head(ta))}', pieces=[], j=idx_of.get(ta._tbl.getprevious(), 0) + 0.5))
+        for tb in before.tables[i1:i2]:
+            unexpected.append('整张表被删除：' + short(head(tb), 40))
+
+    for tb, ta in pairs:
         prev = ta._tbl.getprevious()
         while prev is not None and prev not in idx_of:
             prev = prev.getprevious()

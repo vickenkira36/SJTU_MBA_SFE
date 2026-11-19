@@ -28,8 +28,8 @@ SIZE = Pt(10.5)              # 五号
 FONT_CN = '楷体'
 FONT_EN = 'Times New Roman'
 
-CN_CAP = re.compile(r'^(图|表)\s?\d+\s')
-EN_CAP = re.compile(r'^(Fig\.|Table\s)\d+\s')
+CN_CAP = re.compile(r'^(图|表)\s?\d+(?:-\d+)?\s')
+EN_CAP = re.compile(r'^(Fig\.|Table\s)\d+(?:-\d+)?\s')
 
 # rPr 中排在 szCs 之后的元素（OOXML 规定子元素顺序，插错位置 Word 可能报文件损坏）
 _AFTER_SZCS = ('w:highlight', 'w:u', 'w:effect', 'w:bdr', 'w:shd', 'w:fitText',
