@@ -5,7 +5,7 @@ author: 陈一
 
 # 摘要 {.unnumbered}
 
-集采常态化、医保谈判和医药反腐压缩了制药企业的利润空间，销售团队时缩时扩，辖区需要更频繁地重新划分。辖区分配既要各辖区的业务量（以综合价值指数 Index 衡量）均衡、地理上紧凑，又要尽量保留原有客户关系，这几项要求相互牵制。企业多靠手工在 Excel 中协商，一次调整需要 4 到 8 周，国外商业软件又难以表达大医院多人共管等中国特有的规则。本文以 L 公司为例，研究如何用运筹优化算法快速生成均衡、紧凑并尽量保留客户关系的辖区方案。
+集采常态化、医保谈判和医药反腐压缩了制药企业的利润空间，销售团队时缩时扩，辖区需要更频繁地重新划分。辖区分配既要使各辖区的业务价值均衡（以销量与潜力合成的综合价值指数 Index 衡量）、地理上紧凑，又要尽量保留原有客户关系，这几项要求相互牵制。企业多靠手工在 Excel 中协商，一次调整需要 4 到 8 周，国外商业软件又难以表达大医院多人共管等中国特有的规则。本文以 L 公司为例，研究如何用运筹优化算法快速生成均衡、紧凑并尽量保留客户关系的辖区方案。
 
 <!-- ============================================================
      REVIEW 说明：全文以【P0】【P1】【P2】开头的 HTML 注释为评审批注，pandoc 导出时会被忽略。
@@ -14,23 +14,18 @@ author: 陈一
      ============================================================ -->
 
 本文先通过对 12 位行业从业者的访谈和问卷，确定 Index 的构成与各项业务阈值，再设计两阶段算法。第一阶段对超大医院做虚拟拆分，用六层地理聚类生成初始方案，再用模拟退火最小化一个代价函数，该函数把 Index 均衡、医院数、城市数、区县集中度和地理跨度五项要求按阈值惩罚合成一个数；第二阶段用 Hungarian 算法把各辖区对应到原有代表，使保留的客户关系最多。两个阶段各是一个单目标问题，按均衡优先、代表归属其次的顺序处理。
-<!-- 【P2】摘要三处小问题：
-     ① "算法重构越彻底"这个说法全文从未定义（用 CV 改善度量？用半径压缩度量？）。若用 CV 改善，
-        三省链条反而是 上海76.2%>湖南58.7%>新疆33.0% 而 As-Is CV 是 63.8%>47.9%>44.3%，新疆/湖南顺序反了；
-        若用半径压缩（54.5/54.7/34.0% 对保留率 62.9/82.1/87.4%）则不再单调。建议明确"重构彻底度"的度量口径。
-     （② 创新点三已补入方法段；③ caveat 缺失已修） -->
 
-用 L 公司上海、湖南、新疆三省的脱敏数据检验，湖南辖区 Index 的变异系数由 44.3% 降至 19.6%，平均最大半径由 50.9 km 降至 34.7 km，按 Index 加权的客户保留率为 87.8%；上海、新疆的变异系数分别降至 15.7%、32.1%；三省方案均在 5 秒内生成。对照实验表明，虚拟拆分是均衡的前提；第一阶段加入适度的历史惩罚，湖南保留率可提高到 94.4%，变异系数只高 0.5 个百分点。管理上，本文提出算法生成基准方案、业务人员微调的协同机制和按失衡程度分层的部署节奏；L 公司以外的商业化属于前瞻性讨论，有待试点验证。
+用 L 公司上海、湖南、新疆三省的脱敏数据检验，湖南辖区 Index 的变异系数由 44.3% 降至 19.6%，平均最大半径由 50.9 km 降至 34.7 km，按 Index 加权的客户保留率为 87.8%；上海、新疆的变异系数分别降至 15.7%、32.1%；三省方案均在 5 秒内生成。对照实验表明，虚拟拆分是均衡的前提，在第一阶段加入适度的历史惩罚可把湖南的保留率提高到 94.4%。在此基础上，本文结合调研结果讨论了算法在企业中的落地方式，即由算法生成基准方案、业务人员微调，并对其潜在的商业价值作了展望。
 
 **关键词：**销售力有效性，销售辖区分配，模拟退火，Hungarian 算法，运筹优化
 
 # Abstract {.unnumbered}
 
-Volume-based procurement, national reimbursement negotiations, and anti-corruption enforcement have squeezed the margins of pharmaceutical companies in China, and as sales forces shrink and expand more often, territories must be redrawn more frequently. Territory alignment must balance workload, measured by a composite value Index, keep territories compact, and preserve existing customer relationships, and these requirements conflict. Most firms still negotiate plans manually in Excel over four to eight weeks, while foreign commercial software cannot express rules specific to China, such as several representatives sharing a large hospital. Taking Company L as the case, this thesis studies how operations research algorithms can quickly produce such plans.
+Volume-based procurement, national reimbursement negotiations, and anti-corruption enforcement have squeezed the margins of pharmaceutical companies in China, and as sales forces shrink and expand more often, territories must be redrawn more frequently. Territory alignment must balance business value across territories, measured by a composite value Index that combines sales and potential, keep territories compact, and preserve existing customer relationships, and these requirements conflict. Most firms still negotiate plans manually in Excel over four to eight weeks, while foreign commercial software cannot express rules specific to China, such as several representatives sharing a large hospital. Taking Company L as the case, this thesis studies how operations research algorithms can quickly produce such plans.
 
 Interviews and a questionnaire with 12 industry practitioners set the composition of the Index and the business thresholds. A two-stage algorithm is then designed. In the first stage, very large hospitals are virtually split, six-layer geographic clustering builds an initial plan, and simulated annealing minimizes a single cost function that combines five requirements (Index balance, hospital count, city count, county concentration, and geographic span) through threshold-based penalties. The second stage uses the Hungarian algorithm to assign territories to existing representatives so that the most customer relationships are retained. Each stage solves a single-objective problem, with balance handled first and representative assignment second.
 
-Tests on anonymized data from Shanghai, Hunan, and Xinjiang show that in Hunan the coefficient of variation (CV) of territory Index falls from 44.3% to 19.6%, the average maximum radius from 50.9 km to 34.7 km, and the Index-weighted retention rate is 87.8%; the CV falls to 15.7% in Shanghai and 32.1% in Xinjiang, and every plan takes under five seconds. Controlled experiments show that virtual splitting is necessary for balance, and that a moderate history penalty in the first stage raises Hunan's retention to 94.4% while the CV rises by only 0.5 percentage points. For management, the thesis proposes having the algorithm produce a baseline plan for business staff to fine-tune, with deployment paced by the imbalance of the existing plan; commercialization beyond Company L remains a forward-looking discussion awaiting pilot validation.
+Tests on anonymized data from Shanghai, Hunan, and Xinjiang show that in Hunan the coefficient of variation (CV) of territory Index falls from 44.3% to 19.6%, the average maximum radius from 50.9 km to 34.7 km, and the Index-weighted retention rate is 87.8%; the CV falls to 15.7% in Shanghai and 32.1% in Xinjiang, and every plan takes under five seconds. Controlled experiments show that virtual splitting is necessary for balance and that a moderate history penalty in the first stage raises Hunan's retention to 94.4%. Building on these results and the survey findings, the thesis discusses how the algorithm can be deployed in a company, with the algorithm producing a baseline plan for business staff to fine-tune, and looks ahead to its potential commercial value.
 
 **KEY WORDS:** sales force effectiveness, sales territory alignment, simulated annealing, Hungarian algorithm, operations research optimization
 
@@ -74,27 +69,23 @@ Fig.1-2 Forecast of China's Pharmaceutical Market Size, 2024–2029E
 
 ## 1.2 研究意义
 
-### 1.2.1 理论意义：填补 SFE 领域动态分配模型空白
+### 1.2.1 理论意义
 
-纵观国内外关于销售辖区分配的研究，该领域的演进呈现出从“单纯数学规划”向“商业化启发式求解”跨越，从“通用销售”向“医药行业垂直定制”深化的显著特征。在国外，Hess和Samuels（1971）率先将线性规划应用于销售辖区划分[@hess1971]；Zoltners和Sinha（1983）提出了辖区分配必须满足的四个核心属性框架[@zoltners1983]；Skiera和Jordan（1996）通过EQUALIZER模型引入模拟退火与惩罚函数机制，解决了传统精确模型在27%测试算例中无法找到可行解的问题[@skiera1996]。然而，上述研究主要面向欧美市场的通用销售场景，其模型假设与中国医药行业的商业现实之间存在明显差距。
+国内外关于销售辖区分配的研究，大体经历了从数学规划到启发式求解、从通用销售到具体行业的演进。在国外，Hess和Samuels（1971）率先将线性规划应用于销售辖区划分[@hess1971]；Zoltners和Sinha（1983）提出了辖区分配必须满足的四个核心属性框架[@zoltners1983]；Skiera和Jordan（1996）通过EQUALIZER模型引入模拟退火与惩罚函数机制，解决了传统精确模型在27%测试算例中无法找到可行解的问题[@skiera1996]。这些研究主要面向欧美市场的通用销售场景，模型假设与中国医药行业的业务规则差距较大，例如没有考虑大医院由多位代表共同覆盖、辖区受省市区县行政划分约束等情况。
 
-在国内，运筹优化算法在物流配送、供应链选址、城市网格化管理等通用领域的应用研究极为丰富，但针对医药行业特有商业逻辑的辖区分配模型的学术文献相对匮乏。现有的国内研究在处理“销售潜力均衡”、“客户关系连续性”以及“代表激励公平性”等SFE场景下的微妙商业维度时，尚未形成成熟的理论体系。
+在国内，运筹优化算法在物流配送、供应链选址、城市网格化管理等领域已有大量应用研究，但针对医药行业辖区分配的学术文献很少，销售潜力均衡、客户关系延续、代表之间的公平等问题在 SFE 场景下还没有成熟的模型。
 
-<!-- 【P2】本节这三条"理论贡献"与 7.2 节（L950-954）的"三个创新点"是两套完全不同的框架、零交集：
-     此处=中国规则模型/两阶段解耦/六层聚类+扩展机制；7.2=保留率显性化+Hungarian/全链条 MBA/12 次扫描参数选型。
-     评委会问"到底哪三条是你的创新"。建议统一为一套，另一处改为呼应式表述。 -->
+本文的理论贡献对应 7.2 节的三个创新点：一是把大医院多人共管、区县行政约束等中国医药行业的业务规则写进辖区分配模型；二是用两阶段方法把客户关系保留作为单独度量的结果，并用对照实验量化均衡优先的代价；三是以一家跨国药企三个省份的数据，给出国内医药 SFE 辖区分配的实证案例。
 
-本文的理论贡献主要体现在三个方面。第一，搭建了一个融合中国医药行业特有业务规则（包括大医院共岗拆分、区县行政约束、大医院多代表共岗覆盖等）的辖区分配优化模型，弥补了通用辖区设计模型在中国医药场景中的适配缺口。第二，提出了“均衡优化—历史匹配”的两阶段求解框架，按均衡优先、代表归属其次的顺序分两步求解，每一步都是单目标问题，并用对照实验量化了这一顺序在客户关系保留上的代价（5.5.1 节）。第三，设计了六层地理聚类算法作为模拟退火的初始解生成策略，并引入城市亲和图机制，旨在提升启发式搜索的收敛效率与解的稳健性。
+### 1.2.2 实践意义
 
-### 1.2.2 实践意义：解决企业辖区划分效率与公平难题
+从实践角度看，本文的意义体现在以下三个方面。
 
-从实践角度看，本文的意义体现在以下三个层面。
+第一，提升辖区分配的公平性和效率。Zoltners和Lorimer（2000）的实证研究表明，仅通过算法优化辖区分配，无需增加额外资源，就能带来2%到7%的销售额提升，同时减少13.7%的差旅时间[@zoltners2000]。本文的算法用阈值惩罚把Index均衡、地理紧凑、医院数等要求合成一个代价函数，能在5秒内给出满足硬约束的分配方案，替代耗时数周的人工协商。
 
-第一，提升辖区分配的科学性与公平性。Zoltners和Lorimer（2000）的实证研究表明，仅通过算法优化辖区分配，无需增加任何额外资源，就能直接带来2%到7%的销售额提升，同时减少13.7%的差旅时间[@zoltners2000]，这一发现说明算法优化的价值远不止于行政效率。本文所搭建的算法模型依据阈值化的统一惩罚框架，将Index均衡度、地理紧凑性、容量约束等多维目标纳入到统一的代价函数中，能在秒级时间内输出满足多重约束的近似最优分配方案，替代耗时数周的人工博弈过程。
+第二，降低组织调整带来的业务波动。制药企业裁员合并、新产品上市扩编时，辖区重新分配往往伴随客户关系断裂和短期业绩下滑。本文的两阶段方法在第二阶段用Hungarian算法把各辖区对应到原有代表，在已分好的组上尽量保留原有客户关系（湖南按 Index 加权的保留率为 87.8%）；业务更看重客户关系时，还可以在第一阶段加入历史惩罚，进一步提高保留率。
 
-第二，降低组织变革的震荡成本。在制药企业频繁的组织架构调整里——比如裁员合并、新产品上市扩编等——辖区的重新分配往往伴随着客户关系的断裂以及短期业绩的波动。本文给出的两阶段法借助Hungarian算法在第二阶段实现匿名簇与历史辖区的最优匹配，在已分好的组上尽量保留原有客户关系（湖南 Index 加权保留率 87.8%），以减轻辖区调整带来的业务震荡。
-
-第三，为算法的商业化落地提供可行路径。本文不只停留在算法层面，还探讨了“人机协同”决策机制的建立、组织变革管理策略以及算法在 L 公司以外推广的前景，为制药企业提供从算法研发到落地的参考。
+第三，为算法在企业中落地提供参考。本文除算法外，还讨论了人机协同的决策机制、组织变革管理和数据治理要求，并对算法在 L 公司以外推广的前景作了前瞻性讨论。
 
 ## 1.3 研究内容与技术路线
 
@@ -1184,23 +1175,25 @@ Table 6-2 Deployment Sequencing and Change-Management Recommendations by As-Is I
 
 ## 7.1 主要研究结论
 
-回顾第 3 至 6 章的分析，本研究的核心结论可归纳为四点。
+回顾第 3 至 6 章的分析，本研究的主要结论有四点。
 
-结论一：制药企业 SFE 辖区分配是一个“被低估的高价值优化问题”，传统人工方法与现有商业工具均未能很好覆盖。第 1 章 1.1 节梳理的行业背景表明，集采常态化、医保谈判压价、反腐合规收紧三股力量叠加，让药企的销售成本控制压力显著上升；与此同时，第 3 章 3.1 节的行业回顾与作者的行业观察表明，国内不少药企在辖区调整环节仍依赖 Excel 经验估算或外部高价咨询——前者无法处理多项约束、多项要求相互牵制的真实业务复杂度且决策周期长达 4-8 周，后者则面临高昂的项目费用（如 3.1.2 节所述商业 SaaS 单客户年订阅费可达数十万美元且仍需大量定制开发）。这一供需鸿沟构成了本研究的现实起点：辖区分配看似只是 SFE 团队的日常作业，实则牵动销售队伍的稳定性、客户关系的连续性以及总部资源配置的合理性，是一个“决策频次低但每次决策影响大”的典型管理优化场景。
+结论一：制药企业的辖区分配决策不频繁，但每次影响很大，人工方法和现有商业工具都没有很好地解决这一问题。第 1 章 1.1 节表明，集采、医保谈判压价和反腐合规收紧叠加，加大了药企控制销售成本的压力；第 3 章 3.1 节的行业回顾和作者的观察表明，不少药企调整辖区时仍依赖 Excel 估算或外部咨询。前者难以同时处理多项相互牵制的要求，一次调整需要 4 到 8 周；后者费用高，商业 SaaS 单客户年订阅费可达数十万美元，且仍需大量定制开发（3.1.2 节）。辖区调整关系到销售队伍的稳定、客户关系的延续和总部的资源配置，这是本研究的现实起点。
 
-结论二：六层地理聚类 + SA + Hungarian 的两阶段架构在多个目标相互牵制、约束众多的条件下能稳定输出业务可用方案，且具备跨省份地理形态鲁棒性。第 4 章 4.5 节给出了完整的两阶段算法：第一阶段六层地理聚类生成均衡的初始解、SA 在 50 万次迭代内收敛到稳定的高质量解（并通过全局最优解记录机制保证输出质量不因末期扰动而退化）、Hungarian 算法解决 To-Be 簇与 As-Is 辖区编号的最大权匹配；第 5 章 5.2 节湖南主样本实证显示，算法在 Index 均衡度（CV 44.3% → 19.6%）与地理紧凑性（平均最大半径 50.9 → 34.7 km）两维显著改善的同时，把 Index 加权的客户保留率维持在 87.8%，代价是平均城市数由 1.25 升至 1.44；5.3 节的三省份对比进一步验证了算法在聚集型（上海）、中等密度（湖南）、稀疏型（新疆）三种地理形态下都能产出可解释、优于 As-Is 的结果：中高密度场景（上海 15.7%、湖南 19.6%）的 To-Be CV 落入 5.1.3 节界定的 20% 业务可接受带，稀疏场景（新疆）CV 为 32.1%、60% 辖区超阈（较 As-Is 的 100% 已明显改善），属算法当前的能力边界（见 5.3.3 节）。这一表现是工业落地的前提。
+结论二：两阶段算法能在多项要求相互牵制的条件下稳定给出业务可用的方案，在三种地理形态下都优于人工方案。第一阶段用六层地理聚类生成初始解，再用模拟退火迭代 50 万次求解，并记录全局最优解，避免末期扰动使结果变差；第二阶段用 Hungarian 算法求各簇与原辖区编号的最大权匹配（4.5 节）。湖南主样本中，Index 变异系数由 44.3% 降至 19.6%，平均最大半径由 50.9 km 降至 34.7 km，按 Index 加权的客户保留率为 87.8%，代价是平均城市数由 1.25 升至 1.44（5.2 节）。上海、湖南的 To-Be 变异系数（15.7%、19.6%）落入 5.1.3 节界定的 20% 业务可接受带；新疆为 32.1%，60% 的辖区仍超出阈值（As-Is 为 100%），是算法当前的能力边界（5.3 节）。5.5 节的对照实验进一步表明，虚拟拆分是均衡的前提，六层聚类保证单次运行不跑偏；均衡与客户关系保留相互牵制，第一阶段加入适度的历史惩罚可把湖南的保留率提高到 94.4%，变异系数只高 0.5 个百分点。
 
-结论三：方案生成环节从数天至数周压缩到秒级，使 4-8 周传统周期中最耗时的测算环节不再是瓶颈，让“频繁微调 + 重大重组分层应对”的辖区动态管理范式成为工程上可行的选择。第 5 章 5.4 节性能基准显示，三省份算法均在 5 秒内完成 50 万次 SA 迭代，相比传统人工与外部咨询数天至数周的方案制定周期实现数个数量级的压缩；这一性能不只是“更快”——它从根本上改变了辖区调整的成本结构：当一次跑算法只需数秒时，业务侧可以在年度规划、半年回顾、新药上市、集采响应等多个时点快速试算多种方案，让辖区分配从“几年一次的大动作”演变为“持续优化的日常工具”。这一范式转变对应到第 6 章 6.1.1 节的人机协同流程，让“算法基线 + 人工微调 + 再跑算法”的迭代闭环具备了工程基础。
+结论三：方案生成从数天至数周缩短到 5 秒以内，测算不再是辖区调整的瓶颈。5.4 节显示，三省的完整两阶段优化均在 5 秒内完成。辖区方案因而可以在年度规划、半年回顾、新药上市、集采响应等时点多次试算，并与第 6 章 6.1.1 节的人机协同流程配合：算法生成方案，业务人员审阅并调整约束，再重新运行。
 
-结论四：算法的商业价值首先体现在 L 公司内部的辖区管理提效，L 公司以外的商业化目前只是前瞻性判断。第 6 章 6.2 节显示，算法对 L 公司的价值落在两条线上：三省辖区平均最大半径压缩 31.8% 至 54.7%，代表往返医院的路程随之缩短；Index 变异系数改善 33.0% 至 75.4%，代表之间的业务机会更均等。表 6-1 把第 3 章的问题、第 4 章与第 6 章的对策和第 5 章的实测效果逐项对应。算法所需的输入在制药企业之间是通用的，技术上可以迁移到其他企业，但付费意愿、服务模式都没有真实数据支撑，需经试点验证（见 7.3 节不足四）。第 6 章以人机协同为核心的落地设计，依据的是第 3 章 3.3.4 节 83% 的受访者偏好“算法 + 人工调整”的结果。
+结论四：算法的商业价值首先体现在 L 公司内部的辖区管理，L 公司以外的商业化目前只是前瞻性判断。第 6 章 6.2 节显示，算法对 L 公司的价值落在两方面：三省辖区平均最大半径缩短 31.8% 至 54.7%，代表往返医院的路程更短；Index 变异系数改善 33.0% 至 75.4%，代表之间的业务机会更均等。表 6-1 把第 3 章的问题、第 4 章与第 6 章的对策和第 5 章的实测效果逐项对应。算法所需的输入在制药企业之间是通用的，技术上可以迁移到其他企业，但付费意愿、服务模式都没有真实数据支撑，需经试点验证（见 7.3 节不足四）。第 6 章以人机协同为核心的落地设计，依据的是第 3 章 3.3.4 节 83% 的受访者偏好“算法 + 人工调整”的结果。
 
 ## 7.2 研究创新点
 
-相较于已有 SFE 辖区分配研究（如 Hess & Samuels 1971、Zoltners & Sinha 1983、Kalcsics 等 2005），本研究在以下两个维度上做出了差异化贡献。
+与已有辖区分配研究（如 Hess 和 Samuels 1971、Zoltners 和 Sinha 1983、Kalcsics 等 2005）相比，本研究的创新主要有三点。
 
-创新点一：将“客户保留率”从隐性约束显性化为算法目标维度，并通过 Hungarian 二阶段匹配机制工程化落地。国际经典 SFE 文献长期以来把“销售员-客户关系连续性”视作算法之外的辅助考虑，要么完全忽略、要么以软性建议形式留给业务侧手工干预。据作者检索范围，在中国医药 SFE 辖区分配场景下尚未见将客户保留率显式解耦为独立匹配阶段的公开研究；本研究在第 4 章 4.5 节将客户保留率拆解为可计算的二阶段优化目标——第一阶段产出“匿名簇”专注均衡性与紧凑性、第二阶段用 Hungarian 算法在簇与历史辖区编号之间求最大权匹配最大化保留率（权重函数为 idx²/500 + 区县 +100 + 城市 +50，以 Index 平方项让高价值客户关系在匹配中占据主导）。第 5 章 5.5.1 节的对照实验量化了均衡优先这一顺序的代价：两阶段方案给出均衡优先的基准，业务更看重客户关系时，可以在第一阶段加入历史惩罚，以少量均衡换取更高的保留率。
+创新点一：把中国医药 SFE 的业务规则写进辖区分配模型。国外经典模型多假设基本地理单元不可拆分，也没有考虑中国的省、市、区县三级行政约束（2.2.2 节）。本文用虚拟拆分表达大医院由多位代表共同覆盖，并用拆分分散约束保证同一医院的份额分给不同代表（4.3.3 节）；用区县集中度惩罚减少辖区跨区县，因为区县是代表规划走访路线的基本单元（4.4.3 节）；Index 的构成和各项阈值来自第 3 章对 12 位从业者的调研（4.1 节）。
 
-创新点二：完整覆盖“政策/行业 → 调研 → 算法 → 实证 → 商业化”的全链条 MBA 视角分析，为国内文献在工程化与管理化两端的衔接提供一个可检验的企业案例。国内既有运筹算法研究（杨磊 2012、罗军等 2022、马傲冬等 2026）多集中在物流、排班、生产调度等通用场景，鲜有涉及医药 SFE 辖区分配；国内医药企业管理研究（徐蓉 2023、陈兆兆 2024）则停留在制度与流程描述，缺少算法工具支撑。本研究试图在两者之间搭建桥梁——以第 3 章 14 题问卷调研与配套的 12 位业务专家访谈锚定真实业务约束、以第 4 章 4.3 节多源数据清洗与第 5 章 5.2-5.5 节三省份实证与对照实验给出可复现的算法实现（运行环境、参数配置与重复运行口径均已在 5.1.2 节完整披露），再以第 6 章的人机协同机制、部署节奏和问题、对策与效果的对应（表 6-1）讨论如何落地。这一全链条结构正是 MBA 学位论文区别于纯工科或纯管理论文的核心增量价值。
+创新点二：用两阶段方法把客户关系保留作为单独度量和调节的结果。国际经典文献多把代表与客户关系的延续留给业务侧手工处理。据作者检索范围，在中国医药 SFE 辖区分配场景下，尚未见把客户保留作为独立匹配阶段的公开研究。本文第一阶段用六层地理聚类和模拟退火处理均衡与紧凑，第二阶段用 Hungarian 算法把各簇对应到原有代表，医院级权重取 Index 的平方，使高价值客户关系优先保留（4.5.3 节）。5.5.1 节的对照实验量化了均衡优先的代价，并给出历史惩罚这一调节参数：业务更看重客户关系时，可以用少量均衡换取更高的保留率。
+
+创新点三：为国内医药 SFE 辖区分配提供一个从调研到落地的企业案例。国内运筹算法研究（杨磊 2012、罗军等 2022、马傲冬等 2026）多集中在物流、排班、生产调度等场景，国内医药企业管理研究（徐蓉 2023、陈兆兆 2024）多停留在制度与流程描述。本文从调研标定参数（第 3 章），到三省实证与对照实验（第 5 章，运行环境、参数和随机种子见 5.1.2 节），再到人机协同与分层部署（第 6 章、表 6-1），把算法与企业管理放在同一个案例中检验。
 
 ## 7.3 研究不足与未来展望
 
